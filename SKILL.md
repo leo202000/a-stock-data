@@ -61,8 +61,13 @@ For quick quote checks, `requests`/stdlib are often enough; `mootdx`, `pandas`, 
 | 1 | mootdx / 通达信 TCP 7709 | K线、盘口、逐笔、财务快照、F10 | Stable from China networks; overseas may timeout |
 | 2 | Tencent Finance | 实时价、PE/PB、市值、换手率、涨跌停、指数/ETF | HTTP GBK, usually robust |
 | 3 | 同花顺 / 百度 / 新浪 / 巨潮 | 题材、北向、K线、财报、公告 | Mostly free HTTP |
-| 4 | iwencai | NL 研报/公告/新闻搜索 | Requires `IWENCAI_API_KEY` and X-Claw headers |
-| Last | Eastmoney | 龙虎榜、解禁、两融、大宗、股东、分红、资金流、研报、新闻、行业 | Has IP/rate-limit risk; always throttle |
+| 4 | iwencai | NL 研报/公告/新闻搜索 | Requires `IWENCAI_API_KEY` |
+| Last | Eastmoney | 龙虎榜、解禁、两融、大宗、股东、分红、资金流、研报、新闻 | Has IP/rate-limit risk; always throttle |
+
+**多数据源 Fallback 设计（吸收自 daily_stock_analysis）：**
+- 数据源按优先级尝试，一个失败自动降级到下一个，不宕机
+- 单一数据源失败不会导致整个分析流程中断，除非所有数据源都失败
+- 超时/retry 处理保证稳定性
 
 **Eastmoney anti-ban rules:**
 
@@ -71,6 +76,7 @@ For quick quote checks, `requests`/stdlib are often enough; `mootdx`, `pandas`, 
 - Keep `EM_MIN_INTERVAL >= 1.0`; for batch screening use `1.5–2.0` seconds.
 - Use browser-like UA and Referer; upstream snippets include these.
 - If `403` / `429` / timeout / empty data appears, slow down, retry later, or switch network.
+
 
 Known observed thresholds from upstream: `>5 req/s`, `>=10` concurrent connections, `>=200 req/min`, `>=300 req/5min` can trigger restrictions.
 
