@@ -4,17 +4,20 @@ description: "Use simonlin1212/a-stock-data for China A-share data collection an
 license: Apache-2.0
 ---
 
-# a-stock-data — A股全栈数据 skill
+# a-stock-data — A股/港股/美股全栈数据 skill
 
-Use this when the user asks about **A股** data or analysis: 实时行情、K线、估值、PE/PB/市值、研报/PDF、一致预期、题材归因、强势股、北向资金、概念板块、主力资金、龙虎榜、解禁、行业轮动、融资融券、大宗交易、股东户数、分红、新闻、财报三表、公告、批量横向对比。
+Use this when the user asks about **A股/港股/美股** data or analysis: 实时行情、K线、估值、PE/PB/市值、研报/PDF、一致预期、题材归因、强势股、北向资金、概念板块、主力资金、龙虎榜、解禁、行业轮动、融资融券、大宗交易、股东户数、分红、新闻、财报三表、公告、批量横向对比。
 
-Upstream: `https://github.com/simonlin1212/a-stock-data`  
+整合了 [Awesome-finance-skills](https://github.com/RKiding/Awesome-finance-skills) alphaear-stock 的多市场设计，支持三市场数据统一查询。
+
+Upstream: `https://github.com/simonlin1212/a-stock-data` + `alphaear-stock` 多市场思路整合  
 Learned from commit: `e40d065` (`2026-06-20`, v3.2.4 changelog).  
 License: Apache-2.0.
 
 ## What it provides
 
-- **行情层**: mootdx 通达信 TCP K线/盘口/逐笔；腾讯财经 PE/PB/市值/换手/涨跌停/指数/ETF；百度 K线含 MA5/MA10/MA20。
+- **覆盖市场**: A股 (SH/SZ/BJ) + 港股 (HK) + 美股 (US)
+- **行情层**: mootdx 通达信 TCP K线/盘口/逐笔；腾讯财经 PE/PB/市值/换手/涨跌停/指数/ETF；百度 K线含 MA5/MA10/MA20；yfinance 美股基本面。
 - **研报层**: 东财个股研报、行业研报、PDF 下载；同花顺一致预期 EPS；iwencai NL 语义搜索。
 - **信号层**: 同花顺强势股题材归因、北向资金；东财概念/板块归属、资金流、龙虎榜、全市场龙虎榜、解禁、行业排名。
 - **资金/筹码层**: 融资融券、大宗交易、股东户数、分红送转、120日资金流。
@@ -39,18 +42,19 @@ PY
 
 Then inspect the needed function with file tools, e.g. search `def tencent_quote`, `def eastmoney_reports`, `def daily_dragon_tiger`, etc.
 
-Install dependencies only when needed:
+## Dependencies
 
-```bash
-python3 - <<'PY'
-import importlib.util, subprocess, sys
-for pkg in ['requests','pandas','stockstats','mootdx']:
-    if not importlib.util.find_spec(pkg):
-        subprocess.check_call([sys.executable, '-m', 'pip', 'install', pkg])
-PY
-```
+- `requests`, `pandas`, `stockstats`, `mootdx`, `akshare`
+- `yfinance` for US stock fundamentals
 
-For quick quote checks, `requests`/stdlib are often enough; `mootdx`, `pandas`, `stockstats` are needed for TDX/F10, HTML table parsing, and technical indicators.
+## Notes
+
+- **Proxy**: For US stock data (via `yfinance`), you may need to set environment variables if your network cannot reach Yahoo Finance directly:
+  ```bash
+  export HTTP_PROXY="http://<proxy_ip>:<port>"
+  export HTTPS_PROXY="http://<proxy_ip>:<port>"
+  ```
+- **A-Share/HK**: Data is primarily fetched via `akshare` (EastMoney), which usually works best with a direct connection in China. The tool automatically detects proxy issues and attempts direct connection for these markets.
 
 ## Data source priority and safety
 
